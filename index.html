@@ -12,19 +12,30 @@
   <body>
     <header>
       <h1>WavePoint</h1>
-      <p>Location-Based Reminder System</p>
-      <button id="manage">Caregiver reminders</button>
+      <p>Daily reminders at home</p>
+      <button id="manage">Caregiver dashboard</button>
     </header>
 
     <dialog id="care" aria-labelledby="care-title">
       <div class="row">
-        <h2 id="care-title">Caregiver reminders</h2>
+        <h2 id="care-title">Caregiver dashboard</h2>
         <button id="close-care">Close</button>
       </div>
       <p>Reminders repeat daily in this browser. Use the same device for the patient display.</p>
+      <label for="profile">Patient profile</label>
+      <select id="profile"></select>
+      <form id="new-profile" class="row">
+        <input id="nickname" aria-label="New profile nickname" maxlength="32" required placeholder="New nickname" />
+        <button>Add profile</button>
+      </form>
+      <small>Use fictional names for demos. Profiles share this browser and have no password.</small>
+      <h3>Today</h3>
+      <div id="counts"></div>
+      <ul id="tasks"></ul>
+      <h3>Add a daily reminder</h3>
       <form id="schedule">
         <label for="task">What should the patient do?</label>
-        <input id="task" required maxlength="140" pattern=".*\S.*" placeholder="Water the plants" autofocus />
+        <input id="task" required maxlength="140" pattern=".*\S.*" placeholder="Water the plants" />
         <label for="where">Room</label>
         <select id="where"></select>
         <div class="times">
@@ -35,17 +46,18 @@
         <button id="save">Add reminder</button>
       </form>
       <p role="status" id="feedback"></p>
-      <h3>Daily schedule</h3>
-      <ul id="tasks"></ul>
+
     </dialog>
     <p id="warning" role="alert"></p>
 
     <main>
-      <!-- Wearable Simulator -->
+      <!-- Home simulator -->
       <section id="simulator">
-        <h2>Wearable Simulator</h2>
+        <h2>Home simulator</h2>
 
-        <label for="room">Current Location</label>
+        <p>Choose a room to move.</p>
+        <div id="map" role="group" aria-label="Home floor plan"></div>
+        <label for="room">Current location</label>
 
         <select id="room">
           <option value="bedroom">Bedroom</option>
@@ -58,7 +70,7 @@
 
       <!-- Patient Display -->
       <section id="display">
-        <h2>Current Reminder</h2>
+        <p id="person"></p><h2 id="place">Current Reminder</h2>
 
         <p id="reminder-text">No active reminders</p>
 
@@ -68,9 +80,10 @@
 
       <!-- System Status -->
       <section id="status">
-        <h2>System Status</h2>
+        <h2>Simulator settings</h2>
 
-        <p>Wearable: Simulated</p>
+        <button id="auto" aria-pressed="false">Auto speech off</button>
+        <small id="audio-note" role="status"></small>
         <p>Current Time: <span id="clock"></span></p>
       </section>
     </main>

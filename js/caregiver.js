@@ -10,24 +10,32 @@ for (const option of roomSelector.options) {
 
 function renderSchedule() {
   const list = byId("tasks");
+  const now = new Date();
+  const counts = { Completed: 0, Pending: 0, Missed: 0 };
+  for (const task of profile().tasks) counts[statusFor(task, now)]++;
+  byId("counts").replaceChildren(...Object.entries(counts).map(([label, count]) => {
+    const stat = document.createElement("span");
+    stat.textContent = count + " " + label;
+    return stat;
+  }));
   list.replaceChildren();
-  if (!reminders.length) list.textContent = "No reminders yet.";
-  for (const task of reminders) {
+  if (!profile().tasks.length) list.textContent = "No reminders yet.";
+  for (const task of profile().tasks) {
     const row = document.createElement("li");
     row.className = "row";
     const info = document.createElement("div");
     info.textContent = task.title;
     const detail = document.createElement("small");
-    const done = task.completed === new Date().toDateString();
+    const status = statusFor(task, now);
     detail.textContent = roomNames.get(task.room) + " · " +
-      task.start + " – " + task.end + (done ? " · Completed today" : "");
+      task.start + " – " + task.end + " · " + status;
     info.append(detail);
     const remove = document.createElement("button");
     remove.textContent = "Remove";
     remove.setAttribute("aria-label", "Remove " + task.title);
     remove.addEventListener("click", () => {
       if (!confirm("Remove “" + task.title + "” from the daily schedule?")) return;
-      reminders = reminders.filter(item => item !== task);
+      profile().tasks = profile().tasks.filter(item => item !== task);
       updateSchedule("Reminder removed.");
       byId("close-care").focus();
     });
@@ -47,6 +55,7 @@ byId("manage").addEventListener("click", () => {
   feedback.textContent = "";
   if (!byId("task").value) where.value = currentRoom;
   renderSchedule();
+  speech?.cancel();
   care.showModal();
   care.scrollTop = 0;
 });
@@ -71,8 +80,46 @@ form.addEventListener("submit", event => {
     endInput.reportValidity();
     return;
   }
-  reminders.unshift({ title, room, start, end });
+  profile().tasks.unshift({ title, room, start, end });
   updateSchedule("Added “" + title + "” in " + roomNames.get(room) + ".");
   form.reset();
   where.value = room;
 });
+
+const picker = byId("profile");
+function populateProfiles() {
+  picker.replaceChildren(...state.profiles.map((item, index) =>
+    new Option(item.name, String(index))
+  ));
+  picker.value = String(state.active);
+}
+
+function switchProfile(index) {
+  state.active = index;
+  populateProfiles();
+  form.reset();
+  endInput.setCustomValidity("");
+  where.value = currentRoom;
+  updateSchedule("");
+}
+
+picker.onchange = () => switchProfile(Number(picker.value));
+const nickname = byId("nickname");
+nickname.oninput = () => nickname.setCustomValidity("");
+byId("new-profile").onsubmit = event => {
+  event.preventDefault();
+  const name = nickname.value.trim();
+  if (!name || state.profiles.some(item => item.name.toLowerCase() === name.toLowerCase())) {
+    nickname.setCustomValidity("Enter a unique nickname.");
+    nickname.reportValidity();
+    return;
+  }
+  state.profiles.push({ name, tasks: [] });
+  nickname.value = "";
+  switchProfile(state.profiles.length - 1);
+  byId("task").focus();
+};
+populateProfiles();
+care.onclose = () => {
+  if (announce && activeTask) read(activeTask.title);
+};

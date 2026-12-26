@@ -11,26 +11,40 @@ function warnStorage() {
     "Storage unavailable. Changes may be lost when you reload.";
 }
 
-let reminders = samples;
+const profilesKey = "wavepoint.profiles.v2";
+let state = { active: 0, profiles: [{ name: "Demo", tasks: samples }] };
+let writable = true;
 try {
-  const saved = localStorage.getItem(storageKey);
-  if (saved !== null) reminders = JSON.parse(saved);
+  const saved = localStorage.getItem(profilesKey);
+  const legacy = localStorage.getItem(storageKey);
+  if (saved) state = JSON.parse(saved);
+  else if (legacy) state.profiles[0].tasks = JSON.parse(legacy);
 } catch {
+  writable = false;
   warnStorage();
 }
 
+function profile() {
+  return state.profiles[state.active];
+}
+
 function persist() {
+  if (!writable) return;
   try {
-    localStorage.setItem(storageKey, JSON.stringify(reminders));
+    localStorage.setItem(profilesKey, JSON.stringify(state));
   } catch {
     warnStorage();
   }
 }
 
+function statusFor(task, now) {
+  if (task.completed === now.toDateString()) return "Completed";
+  return now.toTimeString().slice(0, 5) > task.end ? "Missed" : "Pending";
+}
+
 function reminderFor(room, now) {
   const time = now.toTimeString().slice(0, 5);
-  return reminders.find(task =>
-    task.room === room && task.start <= time && time <= task.end &&
-    task.completed !== now.toDateString()
+  return profile().tasks.find(task =>
+    task.room === room && task.start <= time && statusFor(task, now) === "Pending"
   );
 }
