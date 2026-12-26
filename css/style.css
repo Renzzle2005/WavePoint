@@ -1,0 +1,171 @@
+/* Warm paper, dark ink and a single bold action color */
+:root {
+  --ink: #293d36;
+  --green: #21634e;
+  --line: #dfdacf;
+  --gap: clamp(16px, 2vw, 28px);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: auto;
+  max-width: 1160px;
+  padding: clamp(16px, 4vw, 52px);
+  background: #faf6ed;
+  color: var(--ink);
+  font: 1.2rem/1.5 ui-rounded, "Avenir Next", system-ui, sans-serif;
+}
+
+header { margin-bottom: 2rem; }
+h1, h2, p { margin: 0; }
+
+h1 {
+  font-size: 2.3rem;
+  letter-spacing: -0.04em;
+  color: var(--green);
+}
+
+h2 { font-size: 1.35rem; }
+
+main {
+  display: grid;
+  grid-template-columns: 18rem minmax(0, 1fr);
+  grid-template-areas: "room reminder" "status reminder";
+  gap: var(--gap);
+}
+
+section {
+  padding: var(--gap);
+  background: #fffefa;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 5px 18px #563b1710;
+}
+
+#simulator { grid-area: room; }
+label { display: block; margin: 1.25rem 0 0.5rem; }
+
+#status {
+  grid-area: status;
+  background: #e4eee4;
+}
+
+#status p { margin-top: 0.65rem; }
+#clock:empty::after { content: "—"; }
+
+/* Keep the reminder easy to scan from across the room. */
+#display {
+  grid-area: reminder;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: clamp(20px, 4vw, 52px);
+  text-align: center;
+}
+
+#display h2 {
+  background: #ffe3c9;
+  color: #773b1b;
+  border-radius: 2rem;
+  padding: 0.45rem 1.2rem;
+}
+
+#reminder-text {
+  margin: 1rem 0;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+button, select {
+  width: 100%;
+  min-height: 58px;
+  padding: 0.8rem;
+  border: 2px solid var(--green);
+  border-radius: 16px;
+  font: inherit;
+  color: var(--green);
+  background: white;
+  cursor: pointer;
+}
+
+button {
+  max-width: 25rem;
+  min-height: 70px;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+#complete-btn { background: var(--green); color: white; }
+#complete-btn:hover { background: #144734; }
+#speak-btn:hover { background: #e4eee4; }
+
+:focus-visible {
+  outline: 4px solid #974217;
+  outline-offset: 4px;
+}
+
+/* Stack the panels on phones and small touchscreens. */
+@media (max-width: 52rem) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "room" "reminder" "status";
+  }
+}
+
+/* Caregiver controls */
+#manage, #care button {
+  width: auto;
+  min-height: 48px;
+  font-size: 1.05rem;
+  padding: 0.6rem 1rem;
+}
+#manage { margin-top: 1rem; }
+#care {
+  width: min(94vw, 36rem);
+  max-height: 90dvh;
+  border: none;
+  border-radius: 24px;
+  padding: var(--gap);
+  background: #fffaf1;
+  color: var(--ink);
+  font-size: 1.1rem;
+}
+#care::backdrop { background: #142f27a8; }
+#care input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.75rem;
+  border: 2px solid var(--green);
+  border-radius: 14px;
+  background: white;
+  color: inherit;
+  font: inherit;
+}
+.row, .times {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.times label { flex: 1 1 10rem; min-width: 0; }
+#care #save {
+  width: 100%;
+  max-width: none;
+  background: var(--green);
+  color: white;
+  margin: 1rem 0;
+}
+#care p { margin-top: 0.75rem; }
+#tasks { padding: 0; }
+#tasks li { border-top: 1px solid var(--line); padding: 1rem 0; }
+#tasks div { flex: 1 1 12rem; overflow-wrap: anywhere; }
+#tasks small { display: block; }
+#warning, #tasks button { color: #863b1e; }
+#feedback { color: var(--green); font-weight: bold; }
