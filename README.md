@@ -1,4 +1,8 @@
-#WavePoint
+## Live Demo
+
+[Try the WavePoint Simulator](https://renzzle2005.github.io/WavePoint/)
+
+## WavePoint
 
 WavePoint helps people with memory loss remember daily tasks in the room where they can act on them. A reminder to fill a water bottle, for example, can appear when someone enters the kitchen during breakfast.
 
